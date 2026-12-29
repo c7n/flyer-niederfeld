@@ -32,15 +32,9 @@ Der Name muss im VPN auf den Proxy zeigen. HTTPS ist Pflicht, sonst gibt das iPh
 ## Aktualisieren und sichern
 
 ```sh
-git pull && docker compose up -d --force-recreate
+sh aktualisieren.sh
 ```
 
-Sicherung nach `flyer-stand.tgz`:
-
-```sh
-docker compose stop mosquitto
-docker run --rm -v flyer_stand:/d -v "$PWD":/b alpine tar czf /b/flyer-stand.tgz -C /d .
-docker compose start mosquitto
-```
+Das sichert den Stand nach `~/flyer-sicherungen` und holt danach die neueste Fassung.
 
 `docker compose down` behält die Daten. `docker compose down -v` löscht sie.
