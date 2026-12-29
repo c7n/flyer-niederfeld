@@ -7,3 +7,5 @@ Web-App zum Flyer-Verteilen: Karte mit Gebieten, Standort, Weg mitverfolgen, Str
 - Eigener Server statt HiveMQ: siehe [homelab](homelab/README.md).
 
 Kartendaten: © OpenStreetMap-Mitwirkende (ODbL), Overture Maps Foundation.
+
+Luftbild unter `luftbild/`: Digitale Orthophotos 20 cm, Aufnahme Juli 2026, LGL-BW (2026), www.lgl-bw.de, [Datenlizenz Deutschland, Namensnennung 2.0](https://www.govdata.de/dl-de/by-2-0), zugeschnitten, umgerechnet und verkleinert.

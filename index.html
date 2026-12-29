@@ -25,13 +25,15 @@ canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none;displa
 #side{position:absolute;right:10px;bottom:26px;display:grid;gap:8px}
 #side button{width:48px;height:48px;border-radius:50%;background:#fff;box-shadow:0 1px 5px #0004;display:grid;place-items:center}
 #side svg{width:24px;height:24px}
-#pen{position:absolute;right:10px;bottom:142px;background:#fff;border-radius:24px;min-height:48px;padding:0 16px 0 12px;font-weight:600;box-shadow:0 1px 5px #0004;display:flex;align-items:center;gap:7px}
+#side button[aria-pressed=true]{background:var(--teal);color:#fff}
+#pen{position:absolute;right:10px;bottom:198px;background:#fff;border-radius:24px;min-height:48px;padding:0 16px 0 12px;font-weight:600;box-shadow:0 1px 5px #0004;display:flex;align-items:center;gap:7px}
 #pen svg{width:22px;height:22px}#pen[aria-pressed=true]{background:var(--teal);color:#fff}
 #dm{position:absolute;left:0;right:0;top:0;background:var(--teal);color:#fff;display:flex;align-items:center;gap:12px;padding:8px 12px;font-size:15px;line-height:1.3}
 #dm span{flex:1}#dm button{background:#fff;color:var(--deep);font-weight:700;border-radius:10px;padding:0 16px}
 .dm #msg{top:auto;bottom:26px;right:68px}.dm #who{visibility:hidden}.dm #here{display:none}
 #att{position:absolute;left:8px;bottom:4px;font-size:13px;color:var(--mute);margin:0;text-shadow:0 0 3px #fff,0 0 3px #fff}
 #att a{color:inherit}
+#att.sat{background:#ffffffd9;border-radius:6px;padding:0 6px;color:var(--ink)}
 #msg{position:absolute;z-index:2;left:10px;right:10px;top:10px;display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:10px;background:var(--ink);color:#fff;box-shadow:0 2px 10px #0004}
 #msg span{flex:1}#msg button{font-weight:700;padding:0 6px;text-decoration:underline;text-underline-offset:3px}
 #msg.warn{background:#c62f12;font-size:19px;font-weight:700}
@@ -70,11 +72,12 @@ textarea{width:100%;font:16px/1.3 inherit;padding:10px;border:1px solid #9fb0b0;
 <header><p id="sum"><b id="pc"></b><span id="pt"></span></p><div id="chips" role="group" aria-label="Gebiet wählen"></div></header>
 <div id="map"><canvas id="cv" aria-label="Karte der Verteilgebiete"></canvas>
 <div id="msg" role="status" hidden><span></span><button></button></div>
-<p id="att">Karte: © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>, Overture</p>
+<p id="att">© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>, Overture<span id="ats" hidden>, <a href="https://www.lgl-bw.de/">LGL-BW (2026)</a>, <a href="https://www.govdata.de/dl-de/by-2-0">dl-de/by-2-0</a></span></p>
 <div id="here" hidden></div><div id="who" hidden></div>
 <div id="dm" hidden><span>Straße mit einem Finger entlangziehen. Karte mit zwei Fingern bewegen.</span><button>Fertig</button></div>
 <button id="pen" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"><path d="M4 20l1-5L16 4l4 4L9 19z"/></svg>Eintragen</button>
-<div id="side"><button id="fit" aria-label="Ganzes Gebiet zeigen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
+<div id="side"><button id="sat" aria-pressed="false" aria-label="Luftbild anzeigen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"><path d="M12 3l9 5-9 5-9-5zM3 12.5l9 5 9-5M3 17l9 5 9-5"/></svg></button>
+<button id="fit" aria-label="Ganzes Gebiet zeigen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
 <button id="loc" aria-label="Zu meinem Standort"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2" fill="currentColor"/><path d="M12 2v4M12 18v4M2 12h4M18 12h4"/></svg></button></div></div>
 <div id="mode" role="group" aria-label="Was machst du gerade?"><button id="m0" aria-pressed="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"><path d="M3 6h18v12H3zM3 7l9 7 9-7"/></svg>Zettel verteilen</button><button id="m1" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="13" cy="4" r="1.6" fill="currentColor"/><path d="M12 8l-1 6 4 3 1 5M11 14l-2 8M12 8l-4 3v3M12 8l3 4 3 1"/></svg>Nur laufen</button></div>
 <footer><button id="go" aria-pressed="false">Tracking starten</button><button id="rt" aria-pressed="false">Route</button><button id="li">Straßen</button></footer>
@@ -153,6 +156,19 @@ const scr=(x,y)=>[(x-V.x)*V.k+W/2,H/2-(y-V.y)*V.k],wor=(x,y)=>[(x-W/2)/V.k+V.x,V
 const draw=()=>{if(!raf)raf=requestAnimationFrame(paint)};
 const poly=(p,off=0)=>{cx.beginPath();p.forEach((a,i)=>{const[x,y]=scr(a[0],a[1]);i?cx.lineTo(x,y):cx.moveTo(x,y)})};
 let pos=null,R=null;
+// Luftbild: amtliche Orthophotos (LGL-BW, 20 cm, Juli 2026) als Kacheln unter luftbild/, nur rund um die Gebiete. Fehlt eine Kachel, bleibt dort die Karte sichtbar.
+const SB=(()=>{const q=Object.values(Z).flat(),x=q.map(p=>p[0]),y=q.map(p=>p[1]);return[Math.min(...x)-220,Math.min(...y)-220,Math.max(...x)+220,Math.max(...y)+220]})(),TL=new Map;let satErr=0;
+const tile=(n,i,j,load)=>{const id=n+'/'+i+'/'+j;let t=TL.get(id);if(t&&t.bad&&Date.now()-t.bad>2e4&&load){TL.delete(id);t=null}
+ if(t){TL.delete(id);TL.set(id,t)}else if(load){t={im:new Image,ok:false,bad:0};TL.set(id,t);
+  t.im.onload=()=>{t.ok=true;satErr=0;draw()};t.im.onerror=()=>{t.bad=Date.now();if(++satErr==4&&S.sat)say('Das Luftbild lädt gerade nicht. Ich zeige solange die Karte.');setTimeout(draw,21e3)};
+  t.im.src='luftbild/'+n+'/'+i+'_'+j+'.webp';
+  if(TL.size>160)for(const[k,o]of TL){if(TL.size<=160)break;if(o.ok||o.bad)TL.delete(k)}}
+ return t&&t.ok?t.im:null};
+const paintSat=()=>{const n=Math.max(0,Math.min(4,Math.round(Math.log2(5/(V.k*Math.min(dpr,2)))))),[x0,y1]=wor(0,0),[x1,y0]=wor(W,H);
+ const range=(m,f)=>{const s=102.4*2**m;for(let j=Math.floor(Math.max(y0,SB[1])/s);j*s<Math.min(y1,SB[3]);j++)for(let i=Math.floor(Math.max(x0,SB[0])/s);i*s<Math.min(x1,SB[2]);i++)f(i,j,s)};
+ for(let m=4;m>=n;m--)range(m,(i,j,s)=>{const im=tile(m,i,j,m==n);if(im){const[a,b]=scr(i*s,(j+1)*s);cx.drawImage(im,a,b,s*V.k+.6,s*V.k+.6)}})};
+$('sat').hidden=inFrame;const showSat=()=>{$('sat').setAttribute('aria-pressed',!!S.sat);$('ats').hidden=!S.sat;$('att').classList.toggle('sat',!!S.sat)};
+$('sat').onclick=()=>{S.sat=!S.sat;satErr=0;showSat();save();draw()};
 function paint(){raf=0;const k=V.k;
  cx.setTransform(dpr,0,0,dpr,0,0);cx.fillStyle='#eef2f0';cx.fillRect(0,0,W,H);
  const world=()=>cx.setTransform(dpr*k,0,0,dpr*k,dpr*(W/2-V.x*k),dpr*(H/2+V.y*k));
@@ -162,8 +178,9 @@ function paint(){raf=0;const k=V.k;
  cx.globalAlpha=1;cx.fillStyle='#d3dad9';cx.fill(bldP);
  cx.strokeStyle='#c3cbc9';cx.lineWidth=1.3;if(k>.45)cx.stroke(base[3]);
  cx.strokeStyle='#fff';cx.lineWidth=4;cx.stroke(base[2]);cx.lineWidth=Math.max(7,3/k);cx.stroke(base[1]);cx.lineWidth=Math.max(11,5/k);cx.stroke(base[0]);
+ const sat=S.sat&&!inFrame;if(sat){cx.setTransform(dpr,0,0,dpr,0,0);paintSat();world()}
  for(const z in zoneP){cx.globalAlpha=!sel||sel==z?.85:.3;cx.strokeStyle='#17a2a8';cx.lineWidth=2.5/k;cx.stroke(zoneP[z])}cx.globalAlpha=1;
- const lw=Math.max(k>2?3.5:5,4.5/k);U.forEach((u,i)=>{cx.globalAlpha=!sel||sel==u.z?1:.3;cx.lineWidth=lw;cx.strokeStyle=done(u)?colOf(S.m[u.id][3]):'#e8541a';cx.stroke(uP[i])});cx.globalAlpha=1;
+ const lw=Math.max(k>2?3.5:5,4.5/k);U.forEach((u,i)=>{cx.globalAlpha=!sel||sel==u.z?1:.3;cx.lineWidth=lw;if(sat){cx.strokeStyle='#fff';cx.lineWidth=lw+3/k;cx.stroke(uP[i]);cx.lineWidth=lw}cx.strokeStyle=done(u)?colOf(S.m[u.id][3]):'#e8541a';cx.stroke(uP[i])});cx.globalAlpha=1;
  cx.strokeStyle='#c4161c';cx.lineWidth=6/k;cx.stroke(gbgP);
  cx.setTransform(dpr,0,0,dpr,0,0);
  for(const d in peers)if(!isMe(d)&&peers[d].t)trail(peers[d].t,colOf(d));
@@ -273,7 +290,7 @@ $('rt').onclick=()=>{routeOn=!routeOn;$('rt').setAttribute('aria-pressed',routeO
 // Verteilen oder nur laufen: nur beim Verteilen werden Straßen abgehakt und wird beim Verlassen gewarnt
 let modeCut=false;const showMode=()=>{$('app').classList.toggle('walk',!!S.w);$('m0').setAttribute('aria-pressed',!S.w);$('m1').setAttribute('aria-pressed',!!S.w)};
 const setMode=w=>{if(!!S.w==w)return;S.w=w;modeCut=true;outN=0;clearWarn();showMode();save();sent=0;say(w?'Nur laufen: Straßen werden nicht abgehakt.':'Zettel verteilen: Straßen werden beim Ablaufen abgehakt.')};
-$('m0').onclick=()=>setMode(false);$('m1').onclick=()=>setMode(true);showMode();
+$('m0').onclick=()=>setMode(false);$('m1').onclick=()=>setMode(true);showMode();showSat();
 // Standort
 let watch=null,lock=null,ac=null,zone=0,outN=0,warnN=0,warnT=0;
 const beep=()=>{if(!ac)return;try{ac.resume();[0,.25,.5].forEach(t=>{const o=ac.createOscillator(),g=ac.createGain();o.frequency.value=t==.25?660:880;g.gain.setValueAtTime(.5,ac.currentTime+t);g.gain.exponentialRampToValueAtTime(.001,ac.currentTime+t+.22);o.connect(g).connect(ac.destination);o.start(ac.currentTime+t);o.stop(ac.currentTime+t+.23)})}catch{}navigator.vibrate&&navigator.vibrate([200,100,200])};
