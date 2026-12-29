@@ -1,0 +1,8 @@
+# Flyer Niederfeld
+
+Web-App zum Flyer-Verteilen: Karte mit Gebieten, Standort, Weg mitverfolgen, Straßen abhaken, Route, gemeinsamer Stand.
+
+- `index.html` ist die ganze App, ohne Build und ohne eigenen Server.
+- Der gemeinsame Stand läuft Ende-zu-Ende-verschlüsselt (AES-GCM) über den öffentlichen MQTT-Dienst broker.hivemq.com. Der Schlüssel steckt nur im Einladungslink hinter `#r-`. Den Link deshalb nie hier eintragen.
+
+Kartendaten: © OpenStreetMap-Mitwirkende (ODbL), Overture Maps Foundation.
