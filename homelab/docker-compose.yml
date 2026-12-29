@@ -1,0 +1,25 @@
+# Grundpaket: App und Abgleich, erreichbar über Port 8099 für einen vorhandenen Reverse Proxy
+name: flyer
+services:
+  caddy:
+    image: caddy:2
+    restart: unless-stopped
+    depends_on: [mosquitto]
+    environment:
+      FLYER_HOST: ${FLYER_HOST:-flyer.home.arpa}
+      FLYER_TLS: ${FLYER_TLS:-internal}
+    ports:
+      - "${FLYER_PORT:-8099}:8080"
+    volumes:
+      - ..:/srv:ro
+      - .:/etc/caddy:ro
+      - caddy:/data
+  mosquitto:
+    image: eclipse-mosquitto:2
+    restart: unless-stopped
+    volumes:
+      - ./mosquitto.conf:/mosquitto/config/mosquitto.conf:ro
+      - stand:/mosquitto/data
+volumes:
+  caddy:
+  stand:

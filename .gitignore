@@ -1,0 +1,3 @@
+homelab/.env
+homelab/certs/
+homelab/*.tgz

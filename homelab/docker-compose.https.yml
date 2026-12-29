@@ -1,0 +1,6 @@
+# Zusatz: Caddy übernimmt HTTPS selbst
+services:
+  caddy:
+    ports:
+      - "80:80"
+      - "443:443"
